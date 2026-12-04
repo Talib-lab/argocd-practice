@@ -37,16 +37,34 @@ jobs:
           ref: ${{ inputs.branch || github.ref }}
 
       - name: Install kubeconform
+        shell: powershell
         run: |
-          curl -L -o kubeconform.tar.gz \
-            https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz
-          tar -xzf kubeconform.tar.gz
-          sudo install kubeconform /usr/local/bin/kubeconform
+          $url = "https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-windows-amd64.zip"
+          $zip = "$env:TEMP\kubeconform.zip"
+          $folder = "$env:TEMP\kubeconform"
+
+          Invoke-WebRequest -Uri $url -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $folder -Force
+
+          $exe = Get-ChildItem -Path $folder -Filter kubeconform.exe -Recurse | Select-Object -First 1
+
+          if (-not $exe) {
+            throw "kubeconform.exe not found"
+          }
+
+          $exe.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Append
+
+      - name: Verify kubeconform installation
+        shell: powershell
+        run: |
+          kubeconform.exe -v
 
       - name: Validate NGINX manifests
+        shell: powershell
         run: |
-          kubeconform -strict -summary manifests/
+          kubeconform.exe -strict -summary manifests/
 
       - name: Validate MongoDB manifests
+        shell: powershell
         run: |
-          kubeconform -strict -summary manifests/mongodb/
+          kubeconform.exe -strict -summary manifests/mongodb/
