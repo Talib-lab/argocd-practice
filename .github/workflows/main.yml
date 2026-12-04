@@ -5,10 +5,22 @@ on:
   push:
     branches:
       - master
+
   pull_request:
     branches:
       - master
+
   workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Select branch to run workflow'
+        required: true
+        type: choice
+        options:
+          - master
+          - dev
+          - qa
+          - uat
 
 permissions:
   contents: read
@@ -19,8 +31,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Checkout selected branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch || github.ref }}
 
       - name: Install kubeconform
         run: |
