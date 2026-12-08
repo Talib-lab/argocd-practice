@@ -28,11 +28,18 @@ spec:
               cpu: "500m"
               memory: "256Mi"
 
+          startupProbe:
+            httpGet:
+              path: /
+              port: 80
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 30
+
           readinessProbe:
             httpGet:
               path: /
               port: 80
-            initialDelaySeconds: 5
             periodSeconds: 10
             timeoutSeconds: 2
             failureThreshold: 3
@@ -41,7 +48,6 @@ spec:
             httpGet:
               path: /
               port: 80
-            initialDelaySeconds: 15
             periodSeconds: 20
             timeoutSeconds: 2
             failureThreshold: 3
