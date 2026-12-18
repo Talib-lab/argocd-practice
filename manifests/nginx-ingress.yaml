@@ -9,10 +9,10 @@ spec:
   ingressClassName: nginx
   tls:
     - hosts:
-        - nginx.local
+        - devops-nginx.local
       secretName: nginx-tls-secret
   rules:
-    - host: nginx.local
+    - host: devops-nginx.local
       http:
         paths:
           - path: /
